@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO & SNS Share Settings -->
+    <title>Omotenashi Interview Quiz | 接客英語・面接対策</title>
+    <meta name="description" content="ホテル・接客業向けの面接対策クイズアプリ。インストール不要、ブラウザだけですぐに練習できます。">
+    <meta property="og:title" content="Omotenashi Interview Quiz">
+    <meta property="og:description" content="日本のホテル面接に受かるためのシチュエーションクイズ。あなたの「おもてなし度」をチェック！">
+    <meta property="og:type" content="website">
+
+    <!-- Styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f0f4f8; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Prevent double tap zoom on mobile buttons */
+        button { touch-action: manipulation; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gray-100 text-gray-800">
+    <div id="app" class="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border-t-8 border-blue-600 min-h-[400px]">
+        <!-- Content will be injected here -->
+    </div>
+
+    <script>
+        // MASTER DATA POOL (IDs re-indexed for consistency)
+        const masterQuestions = [
+            // Part 1: Basic Interview Manner & QA
+            {"id":1,"category":"自己紹介 (Self Intro)","scenario":"面接の冒頭で「自己紹介をお願いします」と言われました。","questionText":"どのような構成で話すのが最も適切ですか？","options":[{"id":"A","text":"氏名、出身、趣味、家族構成を詳しく話す","isCorrect":false},{"id":"B","text":"氏名、現職（前職）の簡単な職務経歴、今回の面接への意気込みを1分程度で話す","isCorrect":true},{"id":"C","text":"自分の強みと弱み、志望動機を含めて5分程度で詳しく話す","isCorrect":false}],"explanation":"【解説】\n自己紹介は「アイスブレイク」と「概要の共有」が目的です。\nB: 正解。氏名、略歴、挨拶を簡潔（1分程度）にまとめるのがビジネスの基本です。\nA: 趣味や家族構成は聞かれない限り不要です。\nC: 志望動機や自己PRは後の質問で深掘りされるため、冒頭で長々と話すのはNGです。"},
+            {"id":2,"category":"退職理由 (Reason for Leaving)","scenario":"前職を辞めた理由を聞かれました。前の職場は残業が多く、人間関係も良くありませんでした。","questionText":"どのように伝えますか？","options":[{"id":"A","text":"「残業が多く、上司とも合わなかったため、もっと環境の良い場所で働きたいと思いました」","isCorrect":false},{"id":"B","text":"「御社のサービスレベルの高さに感動し、自分もその一員として成長したいと考えたためです」","isCorrect":true},{"id":"C","text":"「給料が安く、生活が苦しかったので転職を決めました」","isCorrect":false}],"explanation":"【解説】\nネガティブな理由はポジティブな「転職理由（志望動機）」に変換して伝えるのが鉄則です。\nA, C: 前職の不満（残業、人間関係、給与）を直接言うのはNG。「不満があればすぐ辞める人」と思われます。\nB: 正解。「前職が嫌だから」ではなく「御社で挑戦したいことがあるから」という未来志向の理由に変換しましょう。"},
+            {"id":3,"category":"志望動機 (Motivation)","scenario":"「なぜ当ホテルを志望しましたか？」と聞かれました。","questionText":"最も印象が良い回答はどれですか？","options":[{"id":"A","text":"「接客が好きで、日本語を使って働きたいと思ったからです」","isCorrect":false},{"id":"B","text":"「御社の『お客様を家族のように迎える』という理念に共感し、私の語学力を活かして海外のお客様にも同じ感動を提供したいからです」","isCorrect":true},{"id":"C","text":"「御社は有名で、福利厚生もしっかりしていると聞いたからです」","isCorrect":false}],"explanation":"【解説】\n「なぜ『この』ホテルなのか」を具体的に語る必要があります。\nA: 「接客が好き」だけでは、他のホテルでも良い理由になってしまいます。\nC: 待遇面ばかり気にするのは印象が良くありません。\nB: 正解。企業の理念（Philosophy）への理解と、自分がどう貢献できるか（Contribution）の両方が含まれています。"},
+            {"id":4,"category":"逆質問 (Reverse Question)","scenario":"面接の最後に「何か質問はありますか？」と聞かれました。","questionText":"避けるべき質問（NG回答）はどれですか？","options":[{"id":"A","text":"「入社までに勉強しておくべきことや、準備しておくべきスキルはありますか？」","isCorrect":false},{"id":"B","text":"「特にありません」","isCorrect":true},{"id":"C","text":"「活躍されている外国人スタッフの方は、どのような点を工夫されていますか？」","isCorrect":false}],"explanation":"【解説】\n逆質問は意欲をアピールする最後のチャンスです。\nB: 正解（NG回答を選択）。「特にありません」は「興味がありません」と受け取られかねません。\nA, C: どちらも前向きで、働く意欲が伝わる良い質問です。必ず1つ以上は質問を用意しておきましょう。"},
+            {"id":5,"category":"マナー (Etiquette)","scenario":"オンライン面接に接続する際のマナーについて。","questionText":"正しい行動はどれですか？","options":[{"id":"A","text":"開始時間ちょうどに入室（アクセス）する","isCorrect":false},{"id":"B","text":"5分前には入室し、カメラとマイクのテストを済ませて静かに待機する","isCorrect":true},{"id":"C","text":"背景は気にせず、普段の部屋のままリラックスして受ける","isCorrect":false}],"explanation":"【解説】\nオンラインでも遅刻は厳禁であり、準備不足はマイナス評価です。\nB: 正解。5〜10分前入室が基本です。\nA: ギリギリは接続トラブルのリスクがあります。\nC: 背景に洗濯物などが映り込むのはNG。バーチャル背景か、整理整頓された壁を背景にしましょう。"},
+            {"id":6,"category":"長所・短所 (Strengths/Weaknesses)","scenario":"「あなたの短所（弱み）を教えてください」と聞かれました。","questionText":"適切な答え方は？","options":[{"id":"A","text":"「短所は特にありません」と答える","isCorrect":false},{"id":"B","text":"「心配性なところですが、その分、事前の準備や確認を徹底するようにしています」","isCorrect":true},{"id":"C","text":"「朝起きるのが苦手で、よく遅刻をしてしまいます」","isCorrect":false}],"explanation":"【解説】\n短所を聞く意図は「自己分析ができているか」と「改善しようとしているか」です。\nA: 「ない」は自己分析不足とみなされます。\nC: 業務に支障が出る致命的な短所（遅刻癖など）を言うのはNGです。\nB: 正解。短所を伝えつつ、それをどうカバーしているか（ポジティブな変換）をセットで伝えましょう。"},
+            {"id":7,"category":"キャリアプラン (Career Plan)","scenario":"「5年後、どうなっていたいですか？」と聞かれました。","questionText":"ホテル業界として好ましい回答は？","options":[{"id":"A","text":"「お金を貯めて、自分の国に帰って家を建てたいです」","isCorrect":false},{"id":"B","text":"「まずはフロント業務を極め、後輩の指導やシフト管理なども任されるリーダー的存在になりたいです」","isCorrect":true},{"id":"C","text":"「特に決めていませんが、毎日楽しく働きたいです」","isCorrect":false}],"explanation":"【解説】\n長く働いてくれるか、向上心があるかを確認しています。\nA: 正直ですが、「すぐ辞めてしまうかも」と思わせるリスクがあります。\nC: 計画性がないと思われます。\nB: 正解。具体的なキャリアステップと、会社への貢献イメージが明確です。"},
+            {"id":8,"category":"身だしなみ (Appearance)","scenario":"対面面接での服装について。","questionText":"最も適切な服装はどれですか？","options":[{"id":"A","text":"清潔感のあるダークカラー（紺や黒）のスーツ","isCorrect":true},{"id":"B","text":"自分らしさをアピールするための派手な柄のシャツ","isCorrect":false},{"id":"C","text":"動きやすいTシャツとジーンズ","isCorrect":false}],"explanation":"【解説】\nホテル業界は「信頼感」と「清潔感」が命です。\nA: 正解。日本の面接ではリクルートスーツやダークスーツが基本です。\nB, C: ホテルの面接ではカジュアルすぎる、あるいは個性が強すぎる服装はTPO（時と場所と場合）を理解していないと判断され、NGです。"},
+            {"id":9,"category":"自己PR (Self PR)","scenario":"「自己PRをお願いします」と言われました。","questionText":"効果的な構成は？","options":[{"id":"A","text":"「私は頑張り屋です。何でも頑張ります」と精神論だけを伝える","isCorrect":false},{"id":"B","text":"「私の強みは〇〇です。前職ではその強みを活かして〇〇という成果を出しました。御社でも〇〇として貢献したいです」","isCorrect":true},{"id":"C","text":"学生時代の思い出話を長く話す","isCorrect":false}],"explanation":"【解説】\n自己PRは「強み＋根拠（エピソード）＋貢献」のセットで話します。\nB: 正解。結論→エピソード→どう貢献するか、の流れが論理的です。\nA: 根拠がないと説得力がありません。\nC: 仕事に関係のない思い出話は評価されません。"},
+            {"id":10,"category":"日本文化 (Culture)","scenario":"面接官が入室してきました。","questionText":"最初に行うべき挨拶のアクションは？","options":[{"id":"A","text":"座ったまま軽く手を挙げて「こんにちは」と言う","isCorrect":false},{"id":"B","text":"席を立ち、「本日はお時間をいただきありがとうございます」と言ってから深くお辞儀をする","isCorrect":true},{"id":"C","text":"すぐに握手を求める","isCorrect":false}],"explanation":"【解説】\n日本の面接では「礼（お辞儀）」が重要です。\nA: 座ったままは失礼です。\nC: 日本のビジネス文化では、初対面でいきなり握手を求めるのは一般的ではありません（相手が求めてきたら応じます）。\nB: 正解。立って挨拶し、分離礼（言葉とお辞儀を分ける）を行うのが最も丁寧です。"},
+            {"id":11,"category":"敬語 (Keigo)","scenario":"面接官に「今日はどうやって来ましたか？」と聞かれました。","questionText":"正しい敬語はどれですか？","options":[{"id":"A","text":"「電車で参りました」","isCorrect":true},{"id":"B","text":"「電車で来ました」","isCorrect":false},{"id":"C","text":"「電車でいらっしゃいました」","isCorrect":false}],"explanation":"【解説】\n自分の行動には「謙譲語（けんじょうご）」を使います。\nA: 正解。「来る」の謙譲語は「参る（まいる）」です。\nB: 「来ました」は丁寧語ですが、面接の場では少しカジュアルです。\nC: 「いらっしゃる」は尊敬語なので、自分の行動には使いません。"},
+            {"id":12,"category":"勤務条件 (Conditions)","scenario":"「シフト制で夜勤もありますが、大丈夫ですか？」と確認されました。","questionText":"印象の良い回答は？","options":[{"id":"A","text":"「夜勤は絶対にやりたくないです」","isCorrect":false},{"id":"B","text":"「はい、問題ありません。体力には自信があります」","isCorrect":true},{"id":"C","text":"「えー、夜は眠いのでできれば避けたいです」","isCorrect":false}],"explanation":"【解説】\nホテル業務は24時間体制が基本です。\nA, C: 条件面で強い拒否を示すと、採用は難しくなります。どうしてもできない理由（健康上の理由など）がない限り、柔軟性を見せるべきです。\nB: 正解。やる気と体力への自信を示すことで、頼もしさをアピールできます。"},
+            {"id":13,"category":"困難の克服 (Overcoming Challenges)","scenario":"「これまでに仕事で失敗した経験はありますか？」と聞かれました。","questionText":"どう答えるべきですか？","options":[{"id":"A","text":"「失敗したことは一度もありません」","isCorrect":false},{"id":"B","text":"「〇〇というミスをしましたが、原因はマニュアルが古かったからだと思います」","isCorrect":false},{"id":"C","text":"「〇〇というミスをしました。原因は確認不足でした。その後はチェックリストを作成し、二度と同じミスをしないよう徹底しています」","isCorrect":true}],"explanation":"【解説】\n失敗経験から「何を学び、どう改善したか」を見ています。\nA: 「失敗がない」は「挑戦していない」か「ごまかしている」と思われます。\nB: 他責（人のせい）にするのはNGです。\nC: 正解。失敗を認め、改善策（再発防止策）を実行している点が評価されます。"},
+            {"id":14,"category":"おもてなし (Omotenashi)","scenario":"お客様が困っているようですが、自分は忙しくて手が離せません。","questionText":"あなたならどうしますか？（行動特性の質問）","options":[{"id":"A","text":"自分の仕事が終わってから声をかける","isCorrect":false},{"id":"B","text":"見て見ぬふりをする","isCorrect":false},{"id":"C","text":"すぐに近くのスタッフに声をかけて対応を依頼するか、一言「少々お待ちください」と声をかけてから対応する","isCorrect":true}],"explanation":"【解説】\nチームワークとお客様優先の姿勢が問われます。\nB: 論外です。\nA: お客様を待たせるのは失礼です。\nC: 正解。自分が動けない場合でも、連携（チームワーク）をとってお客様を放置しない姿勢が重要です。"},
+            {"id":15,"category":"入社可能時期 (Start Date)","scenario":"「いつから働けますか？」と聞かれました。現在は在職中です。","questionText":"適切な回答は？","options":[{"id":"A","text":"「明日からでも大丈夫です（と言って、今の会社を急に辞める）」","isCorrect":false},{"id":"B","text":"「現在の職場の引き継ぎがありますので、内定をいただいてから1ヶ月後を入社日の目安とさせていただけますでしょうか」","isCorrect":true},{"id":"C","text":"「わかりません」","isCorrect":false}],"explanation":"【解説】\n責任感と計画性を見ています。\nA: 「今の会社を無責任に辞める人」＝「うちもすぐに辞めるかも」と思われます。\nB: 正解。円満退社をするための期間を考慮している点は、責任感の表れとしてプラスに評価されます。"},
+            // Part 2: Advanced & Cultural Nuances
+            {"id":16,"category":"自己紹介","scenario":"面接の冒頭で面接官から「簡単に自己紹介をお願いします」と言われました。","questionText":"外国人応募者がやりがちなNGを避け、日本のおもてなしの心（謙虚さとプロ意識）を表現する自己紹介として、最も適切なものはどれですか？","options":[{"id":"A","text":"「私の名前は〇〇です。趣味は旅行とアニメです。日本語はまだ下手ですが頑張ります。よろしくお願いします。」","isCorrect":false},{"id":"B","text":"「〇〇（名前）と申します。母国では5つ星ホテルで3年、フロント業務に従事しておりました。これまでの経験を活かし、貴社の素晴らしいサービスに貢献したいと考えております。本日はよろしくお願い申し上げます。」","isCorrect":true},{"id":"C","text":"「私は〇〇です。前職の給料が低かったので、有名な貴社に応募しました。英語が得意なので絶対に役に立ちます。何でも聞いてください。」","isCorrect":false}],"explanation":"日本の面接、特に高級ホテルでは「謙虚さ」と「貢献意欲」が重視されます。Aは趣味に寄りすぎてビジネスの場にふさわしくありません。Cは志望理由が身勝手で自信過剰（NG）と受け取られます。Bは職歴、意欲、そして丁寧な言葉遣い（敬語）が含まれており、最も好印象です。"},
+            {"id":17,"category":"退職理由","scenario":"面接官から「なぜ前の会社を辞めたのですか？」と質問されました。","questionText":"日本企業、特にホテル業界で重視される「調和」を意識した回答はどれですか？","options":[{"id":"A","text":"「前の会社は残業が多く、上司との人間関係も悪かったので辞めました。もっと楽な環境で働きたいです。」","isCorrect":false},{"id":"B","text":"「前の会社では十分なスキルアップが望めなかったため、より高いレベルの接客を追求できる環境を求めて退職を決意しました。」","isCorrect":true},{"id":"C","text":"「前の会社が倒産しそうだったからです。私は悪くありません。」","isCorrect":false}],"explanation":"退職理由で前職の不満（本音：Honne）を直接伝えるのはNGです。日本のビジネス文化では、不満を前向きな成長意欲（建前：Tatemae）に変換して伝えるのがマナーです。Aは他責的、Cは責任逃れの印象を与えます。Bのように「より高みを目指すため」というポジティブな理由に変換しましょう。"},
+            {"id":18,"category":"マナー","scenario":"面接室に入室する際のマナーについてです。","questionText":"ドアをノックして中に入るまでの動作として、最も適切なものはどれですか？","options":[{"id":"A","text":"ノックを2回して、返事を聞かずにすぐにドアを開け、歩きながら「こんにちは」と言う。","isCorrect":false},{"id":"B","text":"ノックを3回して「失礼いたします」と声がしてからドアを開け、一度立ち止まってお辞儀をする。","isCorrect":true},{"id":"C","text":"ドアを開けたまま入室し、椅子に座ってから面接官に会釈する。","isCorrect":false}],"explanation":"入室マナーは第一印象を決めます。2回のノックは「トイレのノック」と言われ、ビジネスでは3回が基本です。また、歩きながらの挨拶は「ながら動作」として非常に失礼（NG）とされます。Bのように、立ち止まってから丁寧にお辞儀（30度〜45度）をするのが正解です。"},
+            {"id":19,"category":"志望動機","scenario":"「数あるホテルの中で、なぜうちのホテルなのですか？」と聞かれました。","questionText":"外国人応募者が陥りやすい「どこでもいい」と思われないための回答は？","options":[{"id":"A","text":"「給料が他のホテルより高く、家からも近くて通勤に便利だからです。」","isCorrect":false},{"id":"B","text":"「有名なホテルなので、ここで働けば自分の履歴書に箔がつくと思ったからです。」","isCorrect":false},{"id":"C","text":"「貴社の『お客様一人ひとりに寄り添う』という理念に感銘を受けました。多言語対応だけでなく、母国と日本の文化の架け橋となるサービスを提供したいと考え志望しました。」","isCorrect":true}],"explanation":"志望動機で条件面（給料、立地）だけを挙げるのは「仕事内容に興味がない」と判断されNGです。Cのように、そのホテル独自の理念（コンセプト）への共感と、自分の強みをどう活かせるかを結びつけるのがおもてなし業界の正解です。"},
+            {"id":20,"category":"長所・短所","scenario":"「あなたの短所は何ですか？」と質問されました。","questionText":"日本の面接における「短所」の伝え方として正しいものはどれですか？","options":[{"id":"A","text":"「短所はありません。私は完璧主義者なので、ミスをすることはありません。」","isCorrect":false},{"id":"B","text":"「私は時間にルーズなところがあります。よく遅刻しますが、仕事は早いので大丈夫です。」","isCorrect":false},{"id":"C","text":"「私の短所は、慎重すぎて確認に時間がかかってしまうことです。現在はスピードを意識し、メモを活用して正確かつ迅速に動けるよう努めています。」","isCorrect":true}],"explanation":"「短所はない」と答えるのは自己分析不足とみなされます。また、致命的な欠点（遅刻など）をそのまま言うのもNGです。Cのように、短所を認めつつ、それを克服するために「具体的にどう努力しているか」をセットで伝えるのが評価されるポイントです。"},
+            {"id":21,"category":"キャリアプラン","scenario":"「5年後、このホテルでどのようになっていたいですか？」と聞かれました。","questionText":"日本企業で好まれる「キャリア形成の意欲」を示す回答は？","options":[{"id":"A","text":"「5年後は経験を積んで、自分のホテルをオープンさせたいので辞めていると思います。」","isCorrect":false},{"id":"B","text":"「フロントの責任者として、後輩の育成や多国籍なゲストが満足できるチーム作りに貢献していたいです。」","isCorrect":true},{"id":"C","text":"「5年後のことは分かりません。その時の状況で考えます。」","isCorrect":false}],"explanation":"日本のホテルは長く働いてくれる人を求めます。Aのように「すぐ辞める」ことを示唆するのは厳禁です。Bのように、その会社内での具体的な役割（リーダーシップ、育成）をイメージできていると、定着性と成長意欲が高いと評価されます。"},
+            {"id":22,"category":"自己PR","scenario":"「あなたの強みを教えてください」と言われました。","questionText":"ホテルスタッフとしての素質をアピールする、最も適切な言い回しは？","options":[{"id":"A","text":"「私はとても明るい性格です。友達がたくさんいて、毎日パーティーをしています。」","isCorrect":false},{"id":"B","text":"「私は英語がペラペラです。日本人スタッフよりも上手くゲストを案内できます。」","isCorrect":false},{"id":"C","text":"「私の強みは、異文化理解力と観察力です。前職でもゲストの表情から何を求めているかを察し、先回りの行動を心がけておりました。」","isCorrect":true}],"explanation":"Aはプライベートな話すぎてビジネスに直結しません。Bは他者を下げる言い方で「調和」を乱すと懸念されます。Cのように、ホテルの「おもてなし」に不可欠な「察する（察知する）力」を、具体的な行動として伝えるのがベストです。"},
+            {"id":23,"category":"逆質問","scenario":"面接の最後に「何か質問はありますか？」と聞かれました。","questionText":"熱意を伝える「逆質問」として最もふさわしいものは？","options":[{"id":"A","text":"「特にありません。大丈夫です。」","isCorrect":false},{"id":"B","text":"「入社までに勉強しておくべきことや、身につけておくべきスキルはありますか？」","isCorrect":true},{"id":"C","text":"「残業代は1分単位で出ますか？また、有給休暇はいつから取れますか？」","isCorrect":false}],"explanation":"「特にありません」は志望度が低いと見なされます。また、Cのように条件面ばかりを質問するのは「権利ばかり主張する」というNGな印象を与えます。Bのように、働く準備をしたいという姿勢を見せることで、入社への意欲をアピールできます。"},
+            {"id":24,"category":"オンライン面接","scenario":"オンラインでのWEB面接を受けることになりました。","questionText":"オンライン面接特有の注意点として、正しいものはどれですか？","options":[{"id":"A","text":"画面に映る面接官の目を見て話すと視線が下に落ちるため、カメラのレンズを見て話す。","isCorrect":true},{"id":"B","text":"自宅なので、リラックスするためにTシャツなどのカジュアルな服装で受ける。","isCorrect":false},{"id":"C","text":"背景に洗濯物や生活感があるものが映っていても、人柄が伝わるのでそのままで良い。","isCorrect":false}],"explanation":"オンラインでもホテルの対面面接と同じフォーマルさが求められます。BとCは「プロ意識がない」と判断されます。Aの「カメラ目線」は、相手と目が合っているように見せるための重要なテクニックです。"},
+            {"id":25,"category":"敬語・マナー","scenario":"面接中に面接官の質問が聞き取れませんでした。","questionText":"失礼にならない聞き返し方はどれですか？","options":[{"id":"A","text":"「は？」「何ですか？」と聞き返す。","isCorrect":false},{"id":"B","text":"「えーっと、もう一度言ってください。」と言う。","isCorrect":false},{"id":"C","text":"「恐れ入りますが、もう一度お伺いしてもよろしいでしょうか？」と言う。","isCorrect":true}],"explanation":"聞き取れなかった時に「は？」や「何ですか？」は非常に攻撃的で失礼な印象（NG）を与えます。Bも敬語としては不十分です。Cのように「恐れ入りますが」というクッション言葉を使い、謙虚に聞き返すのが日本のビジネスマナーです。"}
+        ];
+        
+        // Game State
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        const app = document.getElementById('app');
+
+        // Helper: Shuffle Array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize Quiz: Pick 10 random questions from the master pool
+        function startQuiz() {
+            // Create a copy and shuffle
+            const shuffled = shuffleArray([...masterQuestions]);
+            // Pick top 10 (or less if pool is small)
+            activeQuestions = shuffled.slice(0, 10);
+            
+            currentIndex = 0;
+            score = 0;
+            renderQuestion();
+        }
+
+        function renderStart() {
+            app.innerHTML = `
+                <div class="p-8 text-center fade-in">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-blue-600 mb-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7"/><path d="M19 21V7"/><path d="M9 21V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v12"/><path d="M5 7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v12"/><path d="M15 7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v12"/></svg>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-4">Omotenashi Interview Master</h1>
+                    <p class="text-gray-800 mb-4 leading-relaxed">
+                        このファイルには <strong>${masterQuestions.length}問</strong> の面接対策問題が収録されています。<br>
+                        開始するたびに、ランダムで10問が出題されます。
+                    </p>
+                    <div class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg mb-8 text-left inline-block border border-blue-100">
+                        <p class="font-bold mb-1">💡 使い方 (How to use)</p>
+                        <p>このページを友人にシェアするだけ！<br>
+                        特別なアプリのインストールは不要です。<br>
+                        <span class="text-xs text-blue-600 mt-1 block">※初回読み込み時のみインターネット接続が必要です。</span>
+                        </p>
+                    </div>
+                    <button onclick="startQuiz()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-lg hover:bg-blue-700 transition shadow-md text-lg">
+                        クイズを開始する (Start Quiz)
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            const q = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+            const progress = ((currentIndex) / total) * 100;
+            
+            app.innerHTML = `
+                <div class="p-6 fade-in">
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                        <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="flex justify-between items-center mb-4 text-sm font-semibold text-gray-600">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs">${q.category}</span>
+                        <span>Question ${currentIndex + 1} / ${total}</span>
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-gray-800 mb-2">シチュエーション</h3>
+                        <p class="bg-gray-50 p-4 rounded-lg text-gray-800 border-l-4 border-blue-400 italic mb-4 leading-relaxed">${q.scenario}</p>
+                        <h3 class="text-xl font-bold text-gray-900">Q. ${q.questionText}</h3>
+                    </div>
+                    <div class="space-y-3">
+                        ${q.options.map(o => `
+                            <button onclick="handleAnswer('${o.id}')" class="w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 bg-white transition flex items-center group text-gray-900">
+                                <span class="w-8 h-8 bg-gray-100 text-gray-700 rounded-full flex items-center justify-center mr-3 font-bold group-hover:bg-white border border-gray-200 flex-shrink-0">${o.id}</span>
+                                <span class="font-medium">${o.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAnswer(selectedId) {
+            const q = activeQuestions[currentIndex];
+            const isCorrect = q.options.find(o => o.id === selectedId).isCorrect;
+            if (isCorrect) score++;
+
+            const resultColor = isCorrect ? 'text-emerald-600' : 'text-red-600';
+            const resultText = isCorrect ? '正解！ (Correct)' : '不正解 (Incorrect)';
+            const borderColor = isCorrect ? 'border-emerald-500' : 'border-red-500';
+
+            // Re-render options to show feedback
+            const optionsHtml = q.options.map(o => {
+                let style = "border-gray-200 bg-white text-gray-400 opacity-60";
+                let badge = "bg-gray-100 text-gray-300";
+                
+                if (o.isCorrect) {
+                    style = "border-emerald-500 bg-emerald-50 text-emerald-900 font-medium opacity-100";
+                    badge = "bg-emerald-500 text-white";
+                } else if (o.id === selectedId && !o.isCorrect) {
+                    style = "border-red-500 bg-red-50 text-red-900 opacity-100";
+                    badge = "bg-red-500 text-white";
+                }
+
+                return `
+                    <div class="w-full text-left p-4 rounded-xl border-2 ${style} transition flex items-center mb-3">
+                        <span class="w-8 h-8 rounded-full flex items-center justify-center mr-3 font-bold flex-shrink-0 ${badge}">${o.id}</span>
+                        <span>${o.text}</span>
+                    </div>
+                `;
+            }).join('');
+
+            app.innerHTML = `
+                <div class="p-6 fade-in">
+                    <div class="flex justify-between items-center mb-4 text-sm font-semibold text-gray-600">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs">${q.category}</span>
+                        <span>Question ${currentIndex + 1} / ${activeQuestions.length}</span>
+                    </div>
+                    
+                     <div class="mb-6">
+                        <h3 class="font-bold text-gray-800 mb-2">シチュエーション</h3>
+                        <p class="bg-gray-50 p-4 rounded-lg text-gray-800 border-l-4 border-gray-300 italic mb-4 leading-relaxed">${q.scenario}</p>
+                        <h3 class="text-xl font-bold text-gray-900">Q. ${q.questionText}</h3>
+                    </div>
+
+                    <div class="space-y-3 mb-6">
+                        ${optionsHtml}
+                    </div>
+
+                    <div class="bg-white rounded-xl border-l-4 ${borderColor} p-5 shadow-sm mb-6 animate-pulse-once">
+                        <div class="text-2xl font-bold ${resultColor} mb-2">${resultText}</div>
+                        <div class="text-gray-800 leading-relaxed whitespace-pre-line text-sm md:text-base">${q.explanation}</div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="nextQuestion()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition shadow-md">
+                            ${currentIndex === activeQuestions.length - 1 ? '結果を見る' : '次の問題へ'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                renderResult();
+            }
+        }
+
+        function renderResult() {
+            const percentage = Math.round((score / activeQuestions.length) * 100);
+            let title = "", msg = "";
+            if (percentage >= 90) { title = "採用レベル (Hired!)"; msg = "素晴らしい！完璧です。"; }
+            else if (percentage >= 60) { title = "あと一歩 (Almost there)"; msg = "基本はOK。解説を見直しましょう。"; }
+            else { title = "要復習 (Needs Study)"; msg = "基本から復習しましょう。"; }
+
+            app.innerHTML = `
+                <div class="p-10 text-center fade-in">
+                    <h2 class="text-2xl font-bold text-gray-500 mb-2">結果発表</h2>
+                    <div class="text-6xl font-black text-blue-600 mb-4">${percentage}%</div>
+                    <h3 class="text-2xl font-bold text-black mb-6">${title}</h3>
+                    <p class="text-gray-800 mb-8 bg-blue-50 p-6 rounded-xl border border-blue-100">${msg}</p>
+                    <div class="grid grid-cols-1 gap-4">
+                        <button onclick="startQuiz()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition shadow-md">
+                            別の問題に挑戦する (Retry with different questions)
+                        </button>
+                        <button onclick="renderStart()" class="w-full bg-white text-blue-600 font-bold py-3 rounded-lg border-2 border-blue-600 hover:bg-blue-50 transition shadow-sm">
+                            ホームに戻る
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize the app
+        renderStart();
+    </script>
+</body>
+</html>
